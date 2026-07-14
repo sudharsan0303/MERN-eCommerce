@@ -14,7 +14,8 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   useGetProductDetailsQuery,
-  useCreateProductReviewMutation
+  useCreateProductReviewMutation,
+  useGetProductRecommendationsQuery
 } from '../slices/productsApiSlice';
 import { addToCart } from '../slices/cartSlice';
 import { toast } from 'react-toastify';
@@ -24,6 +25,7 @@ import Message from '../components/Message';
 import Meta from '../components/Meta';
 import { addCurrency } from '../utils/addCurrency';
 import Reviews from '../components/Reviews';
+import Product from '../components/Product';
 
 const ProductPage = () => {
   const { id: productId } = useParams();
@@ -38,6 +40,12 @@ const ProductPage = () => {
     isLoading,
     error
   } = useGetProductDetailsQuery(productId);
+
+  const {
+    data: recommendations,
+    isLoading: isRecsLoading,
+    error: recsError
+  } = useGetProductRecommendationsQuery(productId);
 
   const [createProductReview, { isLoading: isCreateProductReviewLoading }] =
     useCreateProductReviewMutation();
@@ -190,6 +198,29 @@ const addToCartHandler = () => {
                 setComment={setComment}
                 submitHandler={submitHandler}
               />
+            </Col>
+          </Row>
+          <hr className="my-5" />
+          <Row className="my-4">
+            <Col>
+              <h2>You Might Also Like</h2>
+              {isRecsLoading ? (
+                <Loader />
+              ) : recsError ? (
+                <Message variant='danger'>
+                  {recsError?.data?.message || recsError.error}
+                </Message>
+              ) : !recommendations || recommendations.length === 0 ? (
+                <Message variant='info'>No similar laptops found.</Message>
+              ) : (
+                <Row>
+                  {recommendations.map(recProduct => (
+                    <Col key={recProduct._id} sm={12} md={6} lg={4} xl={3}>
+                      <Product product={recProduct} />
+                    </Col>
+                  ))}
+                </Row>
+              )}
             </Col>
           </Row>
         </>

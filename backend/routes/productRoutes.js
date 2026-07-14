@@ -6,7 +6,8 @@ import {
   createProduct,
   updateProduct,
   createProductReview,
-  getTopProducts
+  getTopProducts,
+  getRecommendedProducts
 } from '../controllers/productController.js';
 import { protect, admin } from '../middleware/authMiddleware.js';
 import validateRequest from '../middleware/validator.js';
@@ -86,6 +87,7 @@ router.route('/')
   .post(validator.createProduct, validateRequest, protect, admin, createProduct)
   .get(validator.getProducts, validateRequest, getProducts);
 router.get('/top', getTopProducts);
+router.get('/:id/recommendations', validator.getProduct, validateRequest, getRecommendedProducts);
 router.post('/reviews/:id', validator.createProductReview, validateRequest, protect, createProductReview);
 router
   .route('/:id')
